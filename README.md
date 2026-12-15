@@ -21,19 +21,29 @@ Full-featured real-time chat application with rooms, DMs, voice chat, GIFs, emoj
 
 ## 🚀 Setup
 
+### Prerequisites
+
+- Node.js 18 or newer, with npm
+- MySQL 8.0 or newer
+
 ### 1. Clone & Install
 
 ```bash
 git clone https://github.com/ramykatour/Mini-Discord
-cd chatroom
+cd Mini-Discord
 npm install
 ```
 
 ### 2. MySQL Database
 
+`database/Database.sql` contains no `CREATE DATABASE` or `USE` statement, so create the database first and import the schema into it. The name you pick here has to match `DB_NAME` in the next step.
+
 ```bash
-mysql -u root -p < database/schema.sql
+mysql -u root -p -e "CREATE DATABASE chat CHARACTER SET utf8mb4;"
+mysql -u root -p chat < database/Database.sql
 ```
+
+The schema creates the tables and seeds the default rooms. It ships with no users and no messages.
 
 ### 3. Environment Variables
 
@@ -42,30 +52,42 @@ cp .env.example .env
 # Edit .env with your values
 ```
 
-Required values in `.env`:
+Values in `.env`:
+
 ```
 DB_HOST=localhost
 DB_USER=root
 DB_PASSWORD=yourpassword
-DB_NAME=chatroom
+DB_NAME=chat
 
 JWT_SECRET=change_this_to_random_string
 SESSION_SECRET=change_this_too
 
-# Tenor API (free): https://developers.google.com/tenor/guides/quickstart
+PORT=3000
+```
+
+The defaults in `.env.example` already match a local MySQL server with an empty root password, so a local install usually only needs `DB_PASSWORD` changed.
+
+Optional, only for the features that use them:
+
+```
+# GIF search: https://developers.google.com/tenor/guides/quickstart
 TENOR_API_KEY=your_tenor_key
 
-# Google OAuth (optional): https://console.cloud.google.com
+# Google sign-in: https://console.cloud.google.com
 GOOGLE_CLIENT_ID=your_client_id
 GOOGLE_CLIENT_SECRET=your_client_secret
 GOOGLE_CALLBACK_URL=http://localhost:3000/auth/google/callback
 ```
 
+Email/password sign-in and guest mode work without Google credentials. The GIF panel needs a Tenor key and returns an error without one.
+
 ### 4. Create First Admin User
 
-After registering, run this SQL to make yourself admin:
+After registering, run this SQL to make yourself admin. `USE chat` must match `DB_NAME`:
+
 ```sql
-USE chatroom;
+USE chat;
 UPDATE users SET role='admin' WHERE email='your@email.com';
 ```
 
@@ -107,7 +129,7 @@ chatroom/
 │       ├── app.js        # Client-side logic
 │       └── voice.js      # WebRTC voice chat
 └── database/
-    └── schema.sql        # MySQL schema + seed data
+    └── Database.sql      # MySQL schema + default rooms
 ```
 
 ---
